@@ -2,6 +2,17 @@
 
 이 저장소의 버전별 변경 내용이다. 버전은 `main` 병합 커밋에 붙이는 태그를 따른다 ([docs/code-style.md](docs/code-style.md) '버전 태그').
 
+## [0.13.1] - 2026-12-02
+
+### 수정
+
+- `services/n8n/Dockerfile`: amd64(Windows·Intel Mac·대부분의 Linux)에서 n8n 이미지 빌드가 실패하던 문제
+  - 원인: amd64 용 Node 26.13.1 은 `libatomic.so.1` 이 필요한데 n8n 공식 이미지에 없음. 교체 뒤 `node -v` 확인 단계에서 중단
+  - Node 가 쓰는 공유 라이브러리를 `ldd` 로 찾아, 공식 이미지에 없는 것만 추가. 있는 라이브러리(libstdc++ 등)는 덮어쓰지 않음
+  - 실행 사용자(`node`)·진입점은 그대로
+- 문서
+  - `docs/architecture.md`: n8n 이미지 설명에 라이브러리 추가 내용
+
 ## [0.13.0] - 2026-11-27
 
 ### 추가
