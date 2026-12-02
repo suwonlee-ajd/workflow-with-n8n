@@ -225,7 +225,7 @@ Claude Code ──▶ n8n-mcp ──▶ n8n (DB) ─ ─▶ bin/n8n.sh export �
 - 출처: [n8n-io/n8n](https://github.com/n8n-io/n8n) · [문서](https://docs.n8n.io) · [릴리스](https://github.com/n8n-io/n8n/releases)
 - 이미지: 로컬 빌드 `n8n-local:<N8N_VERSION>-node<N8N_NODE_VERSION>`
   - 공식 이미지 `docker.n8n.io/n8nio/n8n:<N8N_VERSION>` 에 [node 공식 이미지](https://hub.docker.com/_/node) `node:<N8N_NODE_VERSION>-alpine3.24` 의 Node 바이너리만 덮어쓴다.
-  - Node 가 쓰는 공유 라이브러리 중 공식 이미지에 없는 것만 함께 넣는다 (CPU 아키텍처마다 다름, 예: amd64 의 `libatomic`). 있는 라이브러리는 덮어쓰지 않는다.
+  - Dockerfile 이 Node 가 쓰는 공유 라이브러리 중 공식 이미지에 없는 것만 함께 넣는다 (CPU 아키텍처마다 다름, 예: amd64 의 `libatomic`). 있는 라이브러리는 덮어쓰지 않는다.
   - 이유와 되돌릴 조건은 `services/n8n/Dockerfile` 맨 위 주석, 되돌리는 방법은 [README](../README.md) '4. 버전 업그레이드' 에 있다.
 - 한글 환경 설정 참고: [EddyGlen n8n 한글 설정 가이드](https://eddyglen.com/n8n-korean-language-setup/)
 - 설정: `services/n8n/.env` (버전 `N8N_VERSION`·`N8N_NODE_VERSION`, 포트 `N8N_PORT`), `services/n8n/docker-compose.yml`, `services/n8n/Dockerfile`
