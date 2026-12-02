@@ -2,8 +2,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 문서 버전 | 0.12.3 |
-| 최종 수정 | 2026-11-25 |
+| 문서 버전 | 0.13.1 |
+| 최종 수정 | 2026-12-02 |
 
 이 프로젝트를 이루는 서비스와 그 연결 관계, 저장소 디렉터리 구조, n8n 위에서 도는 워크플로우의 구조, 각 서비스의 출처와 설치 방법을 정리한다.
 
@@ -91,7 +91,7 @@
   - 18:00 에 Mac 이 절전 중이면 그날 백업은 건너뜀. 스케줄러가 놓친 실행을 다시 돌리지 않음
   - 백업 파일은 자동으로 지워지지 않음
 - 위치
-  - `BACKUP_DIR`: `services/n8n/.env` 에서 지정. 비우면 `data/backups`, 다른 위치는 절대 경로
+  - `BACKUP_DIR`: `services/n8n/.env` 에서 지정. 비우면 `data/backups`, 다른 위치는 절대 경로 (Windows 는 `C:/...` 형식)
   - `bin/n8n.sh backup` 과 compose 의 폴더 연결이 같은 `BACKUP_DIR` 을 읽음
   - 서비스명: 컨테이너 이름 `n8n`, `n8n-postgres`
 - `bin/n8n.sh backup` (수동 실행)
@@ -124,7 +124,8 @@ root
 ├── .claude/                         # Claude Code 규칙·스킬·설정
 ├── bin/                             # 실행 스크립트
 │   ├── n8n.sh
-│   └── n8n-admin.sh
+│   ├── n8n-admin.sh
+│   └── *.bat                        # Windows 용: 같은 이름의 .sh 를 Git Bash 로 실행
 ├── services/
 │   ├── n8n                          # n8n (Node 를 교체한 로컬 빌드 이미지)
 │   │   ├── .env                     # 환경변수 — 비밀값 포함.
@@ -136,6 +137,7 @@ root
 │   │
 │   ├── n8n-mcp                      # n8n-mcp
 │   └── n8n-admin/                   # n8n-admin (데이터팝콘 제작)
+├── .gitattributes                   # 줄바꿈 고정: .sh 등은 LF, .bat 만 CRLF
 ├── .gitmodules                      # 서브모듈 원격 주소
 ├── .mcp.json                        # Claude Code 프로젝트 MCP 등록 (6장)
 ├── data/                            # 데이터 계층
@@ -216,13 +218,14 @@ Claude Code ──▶ n8n-mcp ──▶ n8n (DB) ─ ─▶ bin/n8n.sh export �
 
 ## 서비스별 출처와 설치
 
-사전 준비: git, Docker(Compose 포함), Node.js(보안 권고의 해결 버전 이상, README 6장)와 npm, openssl, curl. pnpm 은 n8n-admin 을 쓸 때만 필요하다.
+사전 준비: git, Docker(Compose 포함), Node.js(보안 권고의 해결 버전 이상, README 6장)와 npm, openssl, curl. pnpm 은 n8n-admin 을 쓸 때만 필요하다. Windows 는 Git for Windows 도 필요하다 (README 2장).
 
 ### n8n
 
 - 출처: [n8n-io/n8n](https://github.com/n8n-io/n8n) · [문서](https://docs.n8n.io) · [릴리스](https://github.com/n8n-io/n8n/releases)
 - 이미지: 로컬 빌드 `n8n-local:<N8N_VERSION>-node<N8N_NODE_VERSION>`
   - 공식 이미지 `docker.n8n.io/n8nio/n8n:<N8N_VERSION>` 에 [node 공식 이미지](https://hub.docker.com/_/node) `node:<N8N_NODE_VERSION>-alpine3.24` 의 Node 바이너리만 덮어쓴다.
+  - Dockerfile 이 Node 가 쓰는 공유 라이브러리 중 공식 이미지에 없는 것만 함께 넣는다 (CPU 아키텍처마다 다름, 예: amd64 의 `libatomic`). 있는 라이브러리는 덮어쓰지 않는다.
   - 이유와 되돌릴 조건은 `services/n8n/Dockerfile` 맨 위 주석, 되돌리는 방법은 [README](../README.md) '4. 버전 업그레이드' 에 있다.
 - 한글 환경 설정 참고: [EddyGlen n8n 한글 설정 가이드](https://eddyglen.com/n8n-korean-language-setup/)
 - 설정: `services/n8n/.env` (버전 `N8N_VERSION`·`N8N_NODE_VERSION`, 포트 `N8N_PORT`), `services/n8n/docker-compose.yml`, `services/n8n/Dockerfile`

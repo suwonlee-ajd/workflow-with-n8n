@@ -18,12 +18,22 @@
 ARG N8N_VERSION
 ARG N8N_NODE_VERSION
 
+FROM docker.n8n.io/n8nio/n8n:${N8N_VERSION} AS n8n
+
 # Node 바이너리만 가져올 이미지
 # - n8n 이미지와 같은 Alpine 3.24(musl)로 고정: 다른 Alpine 용 바이너리는 실행되지 않을 수 있음
 # - n8n 이미지의 Alpine 이 바뀌면 이 값도 맞춤
 FROM node:${N8N_NODE_VERSION}-alpine3.24 AS node
 
-FROM docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+# node 가 쓰는 공유 라이브러리 중 n8n 이미지에 없는 것만 /node-libs 에 모음
+# - 필요한 라이브러리는 CPU 아키텍처마다 다름 (예: amd64 의 Node 26 은 libatomic 필요, n8n 이미지에는 없음)
+# - 있는 것은 모으지 않음: n8n 네이티브 모듈이 쓰는 libstdc++ 등을 덮어쓰지 않도록
+# - /usr/lib 것만: musl(/lib) 은 n8n 이미지에 있음
+RUN --mount=type=bind,from=n8n,source=/usr/lib,target=/n8n-lib \
+    mkdir /node-libs && ldd /usr/local/bin/node | awk 'index($3, "/usr/lib/") == 1 {print $3}' | \
+    while read -r lib; do t="/n8n-lib/${lib##*/}"; [ -e "$t" ] || [ -L "$t" ] || cp -L "$lib" /node-libs/; done
+
+FROM n8n
 ARG N8N_NODE_VERSION
 
 # 공식 이미지의 Node 를 확인해 아래 경우 빌드 중단
@@ -44,6 +54,10 @@ EOF
 # - 실제 파일이 /usr/bin/node 인 2.44.7, /usr/local/bin/node 인 2.49.5 모두 확인
 # - 사용자(node)·진입점(tini)은 원본 이미지 그대로
 COPY --from=node /usr/local/bin/node /usr/bin/node
+
+# n8n 이미지에 없던 라이브러리 추가 (없으면 아무것도 복사하지 않음)
+# - 있던 라이브러리가 node 와 맞지 않으면 아래 node -v 확인 단계가 빌드를 멈춤
+COPY --from=node /node-libs/ /usr/lib/
 
 # 교체 결과 확인: PATH 의 node 가 N8N_NODE_VERSION 이 아니면 빌드 중단
 RUN [ "$(node -v)" = "v${N8N_NODE_VERSION}" ] || { echo "❌ 교체 뒤 node -v 가 $(node -v 2>&1) 입니다. 기대값: v${N8N_NODE_VERSION}"; exit 1; }
