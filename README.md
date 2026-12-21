@@ -2,9 +2,9 @@
 
 ![License](https://img.shields.io/github/license/suwonlee-ajd/workflow-with-n8n)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-required-2496ED?logo=docker&logoColor=white)
-![n8n](https://img.shields.io/badge/n8n-2.49.5-EA4B71?logo=n8n&logoColor=white)
+![n8n](https://img.shields.io/badge/n8n-2.50.16-EA4B71?logo=n8n&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Claude Code](https://img.shields.io/badge/Claude%20Code-n8n--mcp%202.103.2-D97757?logo=claude&logoColor=white)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-n8n--mcp%202.108.0-D97757?logo=claude&logoColor=white)
 ![Node](https://img.shields.io/badge/node-%5E22.23%20%7C%20%5E24.22%20%7C%20%3E%3D26.12-brightgreen?logo=nodedotjs&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-required%20%28n8n--admin%29-orange?logo=pnpm&logoColor=white)
 
@@ -22,12 +22,10 @@ root
 │   ├── n8n-admin.sh
 │   └── *.bat                        # Windows 용: 같은 이름의 .sh 를 Git Bash 로 실행
 ├── services/
-│   ├── n8n                          # n8n (Node 를 교체한 로컬 빌드 이미지)
+│   ├── n8n                          # n8n (공식 Docker 이미지)
 │   │   ├── .env                     # 환경변수 — 비밀값 포함.
 │   │   ├── .env.example             # .env 템플릿 — bin/n8n.sh init 이 복사, ★ 는 비밀값
 │   │   ├── docker-compose.yml       # docker 컨테이너 정의
-│   │   ├── Dockerfile               # n8n 공식 이미지의 Node.js 만 보안 패치 버전으로 교체
-│   │   ├── .dockerignore            # 빌드 컨텍스트 전부 제외
 │   │   └── workflows/               # bin/n8n.sh export 결과 JSON
 │   │
 │   ├── n8n-mcp                      # n8n-mcp
@@ -52,11 +50,11 @@ root
 ## 📌 주요 설정 포인트 요약
 
 > 설정은 모두 `services/n8n/.env` 에서 합니다. n8n 컨테이너는 `env_file` 로 이 파일을 그대로 읽습니다.
-> compose `${VAR}` 보간은 compose 가 직접 알아야 하는 값(이미지 태그·빌드 인자, 포트, DB 접속 정보, 백업 폴더)에만 씁니다. 호스트 셸의 `LANG`·`TZ` 가 `.env` 를 덮어쓰지 않도록 하기 위해서입니다.
+> compose `${VAR}` 보간은 compose 가 직접 알아야 하는 값(이미지 태그, 포트, DB 접속 정보, 백업 폴더)에만 씁니다. 호스트 셸의 `LANG`·`TZ` 가 `.env` 를 덮어쓰지 않도록 하기 위해서입니다.
 
-0. **버전 고정 (`N8N_VERSION=2.49.5`, `N8N_NODE_VERSION=26.13.1`)**
-   - stable 버전으로 고정: 컨테이너를 다시 만들 때 의도치 않은 업그레이드·DB 마이그레이션 방지 ([n8n releases](https://github.com/n8n-io/n8n/releases))
-   - n8n 은 Node.js 만 교체한 로컬 이미지 `n8n-local:<N8N_VERSION>-node<N8N_NODE_VERSION>` 로 실행. 이유·되돌릴 조건은 `services/n8n/Dockerfile` 맨 위 주석
+0. **버전 고정 (`N8N_VERSION=2.50.16`)**
+   - 정확한 버전으로 고정: 컨테이너를 다시 만들 때 의도치 않은 업그레이드·DB 마이그레이션 방지 ([n8n releases](https://github.com/n8n-io/n8n/releases))
+   - 2.x 최신 유지. stable 은 3.x 이고 호환이 깨지는 변경이 있어 따로 올림 (4장 'n8n 3.0 주의')
 1. **타임존 (Asia/Seoul)**
    - `GENERIC_TIMEZONE`: n8n 스케줄 트리거·날짜 함수의 기본 시간대
    - `TZ`: 컨테이너 OS·로그 시간
@@ -88,7 +86,7 @@ root
 bin/n8n.sh init      # 초기 설정 (clone 직후 1회): .env 생성, 비밀번호·암호화 키 생성, n8n-mcp 의존성 설치. DB 볼륨이 이미 있으면 비밀번호는 만들지 않음 (5장)
 bin/n8n.sh start     # 실행 (백그라운드). n8n 이 응답할 때까지 기다리고, 뜨지 않으면 최근 로그를 보여 주고 실패 (아직 뜨는 중이면 경고만)
 bin/n8n.sh stop      # 중지. 컨테이너를 지우기 전에 로그를 logs/ 에 기록
-bin/n8n.sh restart   # 이미지 빌드 → 컨테이너 재생성 (.env 반영). 빌드가 실패하면 기존 컨테이너 유지
+bin/n8n.sh restart   # 없는 이미지 받기 → 컨테이너 재생성 (.env 반영). 받기가 실패하면 기존 컨테이너 유지
 bin/n8n.sh logs      # 실시간 로그
 bin/n8n.sh status    # 컨테이너 상태
 bin/n8n.sh backup    # 볼륨·DB 덤프·워크플로우 JSON → <BACKUP_DIR>/<YYYYMMDDHHMM>/ (n8n 실행 중이어야 함)
@@ -117,15 +115,10 @@ bin/n8n.sh import    # services/n8n/workflows/*.json → n8n (3장)
 
 ### 4. 버전 업그레이드
 1. `bin/n8n.sh backup`
-2. `.env` 의 `N8N_VERSION` 을 새 stable 버전으로 변경. `.env.example`, README 뱃지·버전 표기, `docs/architecture.md` 서비스 표도 함께
-3. `bin/n8n.sh restart`: 새 공식 이미지를 받아 로컬 이미지를 빌드한 뒤 재시작 (빌드가 실패하면 기존 컨테이너 유지)
+2. `.env` 의 `N8N_VERSION` 을 새 버전으로 변경 (3.x 는 아래 주의). `.env.example`, README 뱃지·버전 표기, `docs/architecture.md` 서비스 표도 함께
+3. `bin/n8n.sh restart`: 새 공식 이미지를 받은 뒤 재시작 (받기가 실패하면 기존 컨테이너 유지)
 
-> **공식 이미지로 되돌리기**: 3단계 빌드가 ❌ 로 멈추면 메시지를 따릅니다. 공식 이미지의 Node 가 이미 보안 권고의 해결 버전이면 아래를 고치고 다시 `bin/n8n.sh restart` 합니다.
-> - 지움: `services/n8n/Dockerfile`·`.dockerignore`, `.env`·`.env.example` 의 `N8N_NODE_VERSION`
-> - compose: n8n `image:` 를 `docker.n8n.io/n8nio/n8n:${N8N_VERSION:?set N8N_VERSION in .env}` 로 바꾸고 `pull_policy`·`build` 삭제
-> - 문서·주석: `git grep -n -E 'N8N_NODE_VERSION|Dockerfile|n8n-local|빌드'` 로 찾은 곳. 남은 이미지는 `docker images n8n-local` 로 확인 후 삭제
-
-> **n8n 3.0 주의** (stable 2026-12 초 예정): 레거시 노드 삭제·암호화 키 로테이션 등 호환이 깨지는 변경이 있습니다. 올리기 전에 **Settings > Migration Report** 를 확인하고 백업합니다. 참고: [v3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes)
+> **n8n 3.0 주의** (2026-12-21 확인: stable 은 3.6.8): 레거시 노드 삭제·암호화 키 로테이션 등 호환이 깨지는 변경이 있습니다. 올리기 전에 **Settings > Migration Report** 를 확인하고 백업합니다. 참고: [v3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes)
 
 ### 5. DB (PostgreSQL) 설정
 n8n DB 는 함께 뜨는 `postgres` 컨테이너(PostgreSQL 17)입니다. 설정은 `services/n8n/.env` 의 아래 값입니다.
@@ -155,7 +148,7 @@ Claude Code 가 [n8n-mcp](https://github.com/czlonkowski/n8n-mcp) 로 로컬 n8n
 
 1. **설치** (clone 직후 1회): `bin/n8n.sh init` (직접 할 때: `cd services/n8n-mcp && npm ci`)
    - 버전은 `package.json` 에 고정. 올릴 때: 버전 변경 → `npm install` → README 뱃지(n8n-mcp, Node `engines`) 수정 → Claude Code 세션 새로 시작
-   - 호스트 Node 는 `engines` 범위 안에서 보안 권고의 해결 버전 이상 (2026-11 기준 22.23.5·24.22.3·26.13.1, 근거는 `services/n8n/Dockerfile` 주석)
+   - 호스트 Node 는 `engines` 범위 안에서 보안 권고의 해결 버전 이상 (2026-12-07 Node.js 보안 릴리스 기준 22.24.0·24.24.0·26.15.0)
 2. **API 키**: n8n **Settings > n8n API** 에서 만들어 `.env` 의 `N8N_API_KEY` 에 넣습니다. `.mcp.json` 은 실행할 때 이 값을 읽으므로 비밀값이 없습니다.
 3. **연결 확인**: Claude Code 를 새로 열고 `n8n-mcp` 사용을 승인한 뒤 `/mcp` 로 확인합니다 (`.mcp.json` 은 세션 시작 때만 읽힘).
 
@@ -171,7 +164,7 @@ Claude Code 가 [n8n-mcp](https://github.com/czlonkowski/n8n-mcp) 로 로컬 n8n
 - Windows: `.mcp.json` 은 `sh` 로 API 키를 읽고 서버를 실행하므로 `sh` 가 PATH 에 있어야 합니다 (Git for Windows 의 `<Git>\bin` 을 PATH 에 추가).
 - `.claude/settings.json` 은 `n8n-mcp-skills` 플러그인을 켭니다. n8n 작업 규칙: [.claude/rules/n8n/common.md](.claude/rules/n8n/common.md)
 
-#### n8n-mcp 도구 (2.103.2 기준 29개)
+#### n8n-mcp 도구 (2.108.0 기준 29개)
 
 | 그룹 | 도구 |
 |---|---|

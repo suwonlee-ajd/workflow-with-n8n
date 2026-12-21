@@ -2,8 +2,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 문서 버전 | 0.13.1 |
-| 최종 수정 | 2026-12-02 |
+| 문서 버전 | 0.14.0 |
+| 최종 수정 | 2026-12-21 |
 
 이 프로젝트를 이루는 서비스와 그 연결 관계, 저장소 디렉터리 구조, n8n 위에서 도는 워크플로우의 구조, 각 서비스의 출처와 설치 방법을 정리한다.
 
@@ -47,9 +47,9 @@
 
 | 서비스 | 역할 | 실행 방식 | 포트 | 버전 |
 |--------|------|-----------|------|------|
-| n8n | 워크플로우 엔진, 화면, 웹훅 | Docker 컨테이너 `n8n` | 5678 | 2.49.5 (Node 26.13.1 로 교체) |
+| n8n | 워크플로우 엔진, 화면, 웹훅 | Docker 컨테이너 `n8n` | 5678 | 2.50.16 |
 | PostgreSQL | n8n 데이터 저장 | Docker 컨테이너 `n8n-postgres` | 없음 (Docker 내부 5432) | 17.12 |
-| n8n-mcp | Claude Code 가 n8n 을 다루는 MCP 서버 | Claude Code 가 필요할 때 실행 (stdio) | 없음 | 2.103.2 |
+| n8n-mcp | Claude Code 가 n8n 을 다루는 MCP 서버 | Claude Code 가 필요할 때 실행 (stdio) | 없음 | 2.108.0 |
 | n8n-mcp-skills | n8n-mcp 사용법 스킬 묶음 | Claude Code 플러그인 | 없음 | 1.37.1 |
 | n8n-admin (부가) | 워크플로우·유저·크레덴셜 관리 대시보드 | 호스트에서 Next.js 실행 | 3000 | 1.2.0 |
 
@@ -127,12 +127,10 @@ root
 │   ├── n8n-admin.sh
 │   └── *.bat                        # Windows 용: 같은 이름의 .sh 를 Git Bash 로 실행
 ├── services/
-│   ├── n8n                          # n8n (Node 를 교체한 로컬 빌드 이미지)
+│   ├── n8n                          # n8n (공식 Docker 이미지)
 │   │   ├── .env                     # 환경변수 — 비밀값 포함.
 │   │   ├── .env.example             # .env 템플릿 — bin/n8n.sh init 이 복사, ★ 는 비밀값
 │   │   ├── docker-compose.yml       # docker 컨테이너 정의
-│   │   ├── Dockerfile               # n8n 공식 이미지의 Node.js 만 보안 패치 버전으로 교체
-│   │   ├── .dockerignore            # 빌드 컨텍스트 전부 제외
 │   │   └── workflows/               # bin/n8n.sh export 결과 JSON
 │   │
 │   ├── n8n-mcp                      # n8n-mcp
@@ -223,12 +221,9 @@ Claude Code ──▶ n8n-mcp ──▶ n8n (DB) ─ ─▶ bin/n8n.sh export �
 ### n8n
 
 - 출처: [n8n-io/n8n](https://github.com/n8n-io/n8n) · [문서](https://docs.n8n.io) · [릴리스](https://github.com/n8n-io/n8n/releases)
-- 이미지: 로컬 빌드 `n8n-local:<N8N_VERSION>-node<N8N_NODE_VERSION>`
-  - 공식 이미지 `docker.n8n.io/n8nio/n8n:<N8N_VERSION>` 에 [node 공식 이미지](https://hub.docker.com/_/node) `node:<N8N_NODE_VERSION>-alpine3.24` 의 Node 바이너리만 덮어쓴다.
-  - Dockerfile 이 Node 가 쓰는 공유 라이브러리 중 공식 이미지에 없는 것만 함께 넣는다 (CPU 아키텍처마다 다름, 예: amd64 의 `libatomic`). 있는 라이브러리는 덮어쓰지 않는다.
-  - 이유와 되돌릴 조건은 `services/n8n/Dockerfile` 맨 위 주석, 되돌리는 방법은 [README](../README.md) '4. 버전 업그레이드' 에 있다.
+- 이미지: 공식 이미지 `docker.n8n.io/n8nio/n8n:<N8N_VERSION>`
 - 한글 환경 설정 참고: [EddyGlen n8n 한글 설정 가이드](https://eddyglen.com/n8n-korean-language-setup/)
-- 설정: `services/n8n/.env` (버전 `N8N_VERSION`·`N8N_NODE_VERSION`, 포트 `N8N_PORT`), `services/n8n/docker-compose.yml`, `services/n8n/Dockerfile`
+- 설정: `services/n8n/.env` (버전 `N8N_VERSION`, 포트 `N8N_PORT`), `services/n8n/docker-compose.yml`
 
 ```bash
 bin/n8n.sh init    # .env 생성, DB 비밀번호·암호화 키 자동 생성, n8n-mcp 의존성 설치
