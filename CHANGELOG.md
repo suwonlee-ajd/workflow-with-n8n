@@ -2,6 +2,32 @@
 
 이 저장소의 버전별 변경 내용이다. 버전은 `main` 병합 커밋에 붙이는 태그를 따른다 ([docs/code-style.md](docs/code-style.md) '버전 태그').
 
+## [0.14.0] - 2026-12-21
+
+### 호환성
+
+- n8n 을 로컬 빌드 이미지에서 공식 이미지 `docker.n8n.io/n8nio/n8n:2.50.16` 으로 복귀, 2.49.5 → 2.50.16 (첫 기동 때 DB 마이그레이션 적용. 되돌리려면 업그레이드 전 DB 덤프를 복원)
+  - 이유: 공식 이미지의 Node 가 26.15.1 로, 교체하던 26.13.1 보다 높고 2026-12-07 Node.js 보안 릴리스(26.15.0)도 포함
+  - 반영: `bin/n8n.sh backup` → `services/n8n/.env` 에서 `N8N_VERSION=2.50.16`, `N8N_NODE_VERSION` 줄 삭제 → `bin/n8n.sh restart`
+  - 남은 로컬 이미지(`docker images n8n-local`)는 확인 후 삭제
+- n8n-mcp 2.103.2 → 2.108.0: `cd services/n8n-mcp && npm ci` 후 Claude Code 세션 새로 시작 (도구 29개 그대로)
+
+### 변경
+
+- `services/n8n/docker-compose.yml`: n8n `image` 를 공식 이미지로, `pull_policy`·`build` 삭제
+- `bin/n8n.sh restart`: 빌드 대신 없는 이미지를 먼저 받음 (`compose pull --policy missing`). 받기가 실패하면 실행 중인 컨테이너 유지
+- 2.x 유지: stable 이 3.x(3.6.8)로 바뀌었지만 호환이 깨지는 변경이 있어 따로 올림 (`README.md` 4장 'n8n 3.0 주의')
+- 문서
+  - `README.md`: 뱃지, 주요 설정 0번, 2장 `restart` 설명, 4장 업그레이드 절차, 6장 호스트 Node 보안 기준(22.24.0·24.24.0·26.15.0), n8n-mcp 도구 기준, 디렉터리 구조
+  - `docs/architecture.md`: 서비스 표, n8n 이미지, 디렉터리 구조
+  - `docs/code-style.md`: 버전 예시, 노드 버전 예시, Dockerfile 검사 명령 삭제
+  - `docs/logging.md`: 로그 변수 기본값의 기준 버전 (값은 같음)
+  - `CLAUDE.md`, `.gitattributes`, `services/n8n/.env.example`: `N8N_NODE_VERSION`·Dockerfile 언급 삭제
+
+### 삭제
+
+- `services/n8n/Dockerfile`, `services/n8n/.dockerignore`, `.env` 의 `N8N_NODE_VERSION`
+
 ## [0.13.1] - 2026-12-02
 
 ### 수정
